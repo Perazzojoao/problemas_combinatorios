@@ -1,0 +1,1 @@
+# Módulo utilitário para análise de performance
