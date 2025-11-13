@@ -1,52 +1,33 @@
+import copy
+
 def permutar_backtracking(elementos):
-    """
-    Gera todas as permutações de uma lista de elementos usando Backtracking.
-    
-    Args:
-        elementos (list): A lista de elementos para permutar.
-    
-    Returns:
-        list: Uma lista de todas as permutações.
-    """
-    # Lista para armazenar todas as permutações finais.
     solucoes = [] 
 
+    def validar_sem_duplicatas(lista):
+        for i in range(len(lista)):
+            for j in range(i + 1, len(lista)):
+                if lista[i] == lista[j]:
+                    return False
+        return True
+
     def backtrack(solucao_parcial, elementos_restantes):
-        """
-        Função recursiva de Backtracking.
-        
-        Args:
-            solucao_parcial (list): A permutação construída até o momento.
-            elementos_restantes (list): Os elementos que ainda precisam ser adicionados.
-        """
-        # 1. Condição de parada (Solução Completa)
-        # Se não houverem mais elementos restantes, a solução parcial está completa.
         if not elementos_restantes:
-            solucoes.append(list(solucao_parcial))
+            solucao_completa = copy.deepcopy(solucao_parcial)
+            if validar_sem_duplicatas(solucao_completa) and len(solucao_completa) == len(elementos):
+                solucoes.append(solucao_completa)
             return
 
-        # 2. Explorar Opções (Iterar sobre Candidatos)
-        # Tenta colocar cada elemento restante na próxima posição.
         for i in range(len(elementos_restantes)):
-            # Escolhe o próximo elemento (o 'candidato')
             candidato = elementos_restantes[i]
             
-            # *Ação (Fazer a escolha)*
-            # Adiciona o candidato à solução parcial.
+            if candidato in solucao_parcial:
+                continue
+            
             solucao_parcial.append(candidato)
-            
-            # Remove o candidato da lista de restantes para evitar repetição (Restrição).
-            novos_restantes = elementos_restantes[:i] + elementos_restantes[i+1:]
-            
-            # *Chamada Recursiva (Branch)*
-            # Prossegue para o próximo nível de escolha.
-            backtrack(solucao_parcial, novos_restantes)
-            
-            # *Desfazer a Ação (Backtrack)*
-            # Remove o elemento recém-adicionado para que a próxima iteração
-            # (o próximo 'for') possa tentar outro candidato na mesma posição.
+            novos_restantes = [elem for idx, elem in enumerate(elementos_restantes) if idx != i]
+            novos_restantes_sorted = sorted(novos_restantes, key=lambda x: str(x))
+            backtrack(solucao_parcial, novos_restantes_sorted)
             solucao_parcial.pop()
 
-    # Inicia a recursão com uma solução parcial vazia e todos os elementos originais.
     backtrack([], elementos)
     return solucoes
